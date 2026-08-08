@@ -610,7 +610,7 @@ Recorded honestly — these are real and unfixed.
   <tr>
     <td align="center" width="160">
       <a href="https://github.com/jerylkhoo">
-        <img src="https://avatars.githubusercontent.com/u/129147606?v=4&s=80" width="80" height="80" alt="Jeryl Khoo" style="border-radius:50%" />
+        <img src="https://instagram.fbkk2-8.fna.fbcdn.net/v/t51.2885-19/298298057_2442020239271739_5825395264076080015_n.jpg?efg=eyJ2ZW5jb2RlX3RhZyI6InByb2ZpbGVfcGljLmRqYW5nby4xMDgwLmMyIn0&_nc_ht=instagram.fbkk2-8.fna.fbcdn.net&_nc_cat=103&_nc_oc=Q6cZ2gEYABX79BV56wleShWbp9AaMVX4YfFgRlDvhMnwx2rVRodY9QE42JajFJ3aAJtFVYw&_nc_ohc=Hu3sO7SVejUQ7kNvwGl26Nd&_nc_gid=-G8Jx8hffORWqcWNk8p8zw&edm=AP4sbd4BAAAA&ccb=7-5&oh=00_AQEs-PhV-vqLougM8O3A0zyF379sfn3FXSt7Kcd0DJWZjA&oe=6A7D5B7E&_nc_sid=7a9f4b" width="80" height="80" alt="Jeryl Khoo" style="border-radius:50%" />
         <br />
         <sub><b>Jeryl Khoo</b></sub>
       </a>
