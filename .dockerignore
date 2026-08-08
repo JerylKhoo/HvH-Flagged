@@ -1,0 +1,47 @@
+# Keep the build context small and secret-free.
+
+# SECRETS — never send these to the Docker daemon or bake them into a layer.
+# Runtime config comes from docker-compose `environment:`, not from a copied file.
+.env
+.env.*
+!.env.example
+
+# Reinstalled inside the image against the container's own Node ABI —
+# copying the host's would ship macOS-native better-sqlite3/onnxruntime
+# binaries into a Linux image.
+node_modules
+**/node_modules
+
+# Rebuilt in the image.
+dist
+**/dist
+*.tsbuildinfo
+**/*.tsbuildinfo
+
+# Python venv + generated training data (the model itself IS copied — see the
+# Dockerfile — but the multi-GB venv and CSVs are not).
+packages/detector-train/.venv
+packages/detector-train/data
+**/__pycache__
+*.py[cod]
+
+# Local databases — the container uses its own volume.
+*.sqlite
+*.sqlite3
+*.db
+
+# VCS, editor, OS noise.
+.git
+.gitignore
+.idea
+.vscode
+.DS_Store
+*.swp
+
+# Test/coverage output.
+coverage
+.nyc_output
+
+# Docs aren't needed at runtime.
+*.md
+!README.md

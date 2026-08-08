@@ -1,0 +1,246 @@
+/* Multi-round match UI styling (Task #22): pre-round countdown, round
+   timer, match score, round-break/"next round in" overlay, match-over
+   screen, and the Tab-held scoreboard. Imported by ../index.css. */
+
+/* --- Pre-round countdown ("Round 3 starts in 3...") --- */
+
+.match-countdown-overlay {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 9;
+  text-align: center;
+  pointer-events: none;
+  background: rgba(12, 12, 16, 0.7);
+  border: 1px solid #33333f;
+  border-radius: 12px;
+  padding: 1.4rem 2.2rem;
+}
+
+.match-countdown-message {
+  margin: 0;
+  font-size: 1.6rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.match-countdown-hint {
+  margin: 0.4rem 0 0;
+  font-size: 0.85rem;
+  color: #a0a0ab;
+}
+
+/* --- Round-break "Next round in N..." overlay (plays alongside the
+   death-fall/desaturate camera effect driven from GameView.tsx). --- */
+
+.match-round-break-overlay {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 9;
+  text-align: center;
+  pointer-events: none;
+  background: rgba(12, 12, 16, 0.75);
+  border: 1px solid #33333f;
+  border-radius: 12px;
+  padding: 1.4rem 2.2rem;
+}
+
+.match-round-break-result {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #e8e8ec;
+}
+
+.match-round-break-message {
+  margin: 0.5rem 0 0;
+  font-size: 1.6rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- Round timer, top-center during `active`. --- */
+
+.match-round-timer {
+  position: absolute;
+  top: 1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 8;
+  background: rgba(12, 12, 16, 0.75);
+  border: 1px solid #262630;
+  border-radius: 8px;
+  padding: 0.35rem 0.9rem;
+  font-size: 1.15rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.03em;
+}
+
+/* --- Match score ("7 — 5", first to 12). --- */
+
+.match-score {
+  position: absolute;
+  /* Sits BELOW the room-code banner (`.lobby-code-banner`, also top/right
+     but z-index 10), which otherwise covered the score entirely for the
+     room's creator — the banner is only shown to them, so the clash was
+     invisible to the joining player. */
+  top: 4rem;
+  right: 1rem;
+  z-index: 8;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  background: rgba(12, 12, 16, 0.75);
+  border: 1px solid #262630;
+  border-radius: 8px;
+  padding: 0.4rem 0.9rem;
+}
+
+.match-score-value {
+  font-size: 1.3rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.match-score-target {
+  font-size: 0.7rem;
+  color: #a0a0ab;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* --- Match-over screen. --- */
+
+.match-over-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(6, 6, 8, 0.82);
+}
+
+.match-over-panel {
+  text-align: center;
+  background: rgba(18, 18, 22, 0.95);
+  border: 1px solid #33333f;
+  border-radius: 14px;
+  padding: 2.2rem 3rem;
+}
+
+.match-over-headline {
+  margin: 0;
+  font-size: 2.6rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.match-over-headline-win {
+  color: #39d97a;
+}
+
+.match-over-headline-loss {
+  color: #e0473f;
+}
+
+.match-over-headline-draw {
+  color: #e8c93a;
+}
+
+.match-over-message {
+  margin: 0.75rem 0 0;
+  font-size: 1.05rem;
+  color: #d0d0d6;
+}
+
+.match-over-score {
+  margin: 1rem 0 0;
+  font-size: 1.4rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.match-over-auto-return {
+  margin: 1.1rem 0 0;
+  font-size: 0.85rem;
+  color: #a0a0ab;
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- Death-sequence desaturation (Task #22 §1): applied to the game canvas
+   while dead during roundBreak, driven by GameView.tsx toggling this class
+   — the camera FALL itself goes through the CameraRig seam, this class only
+   handles the 2D grey-out. --- */
+
+.game-canvas-desaturated {
+  filter: grayscale(1) brightness(0.7);
+  transition: filter 0.6s ease;
+}
+
+/* --- Tab-held scoreboard (Task #22 §5). --- */
+
+.scoreboard-overlay {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 11;
+  background: rgba(10, 10, 13, 0.92);
+  border: 1px solid #33333f;
+  border-radius: 12px;
+  padding: 1.25rem 1.5rem;
+  min-width: 26rem;
+  pointer-events: none;
+}
+
+.scoreboard-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+
+.scoreboard-table th {
+  text-align: left;
+  color: #a0a0ab;
+  font-weight: 600;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 0.3rem 0.6rem;
+  border-bottom: 1px solid #262630;
+}
+
+.scoreboard-table td {
+  padding: 0.45rem 0.6rem;
+  border-bottom: 1px solid #1c1c22;
+}
+
+.scoreboard-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.scoreboard-row-self {
+  background: rgba(76, 138, 94, 0.12);
+}
+
+.scoreboard-self-badge {
+  margin-left: 0.5rem;
+  font-size: 0.65rem;
+  color: #a0a0ab;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.scoreboard-history {
+  margin: 0.9rem 0 0;
+  font-size: 0.85rem;
+  color: #c0c0c8;
+  text-align: center;
+}

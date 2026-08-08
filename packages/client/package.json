@@ -1,0 +1,32 @@
+{
+  "name": "@flagged/client",
+  "version": "0.1.0",
+  "private": true,
+  "description": "React + Vite web app with Babylon.js 3D rendering, Monaco cheat editor, and the Colyseus/API network client (§4, §9).",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "typecheck": "tsc --noEmit",
+    "preview": "vite preview",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@flagged/sim": "*",
+    "@flagged/sdk": "*",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "@babylonjs/core": "^7.35.1",
+    "@babylonjs/loaders": "^7.35.1",
+    "colyseus.js": "^0.16.16",
+    "monaco-editor": "^0.52.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.3",
+    "vitest": "^2.1.4",
+    "vite": "^5.4.10",
+    "@vitejs/plugin-react": "^4.3.3",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1"
+  }
+}

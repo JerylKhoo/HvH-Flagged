@@ -1,0 +1,35 @@
+{
+  "name": "@flagged/api",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Thin stateless HTTP API: submissions, Glicko-2 ranking, async ladder, leaderboard, replay storage, prompt-authored cheats. Owns the DB (§4, §7.5, §9).",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "scripts": {
+    "build": "tsc -b",
+    "typecheck": "tsc --noEmit",
+    "dev": "tsx watch src/index.ts",
+    "start": "node dist/index.js",
+    "test": "vitest run --root ../.."
+  },
+  "dependencies": {
+    "@flagged/sdk": "*",
+    "@flagged/sim": "*",
+    "bcrypt": "^6.0.0",
+    "better-sqlite3": "^11.5.0",
+    "express": "^4.21.1",
+    "typescript": "^5.6.3",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@types/bcrypt": "^6.0.0",
+    "@types/better-sqlite3": "^7.6.11",
+    "@types/express": "^5.0.0",
+    "@types/node": "^22.9.0",
+    "@types/supertest": "^6.0.2",
+    "supertest": "^7.0.0",
+    "tsx": "^4.19.1",
+    "vitest": "^2.1.4"
+  }
+}

@@ -1,0 +1,74 @@
+# Secrets — never commit
+.env
+.env.*
+!.env.example
+
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build output
+dist/
+build/
+*.tsbuildinfo
+
+# Python (detector-train)
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+
+# Databases / generated artifacts
+*.sqlite
+*.sqlite3
+*.db
+# SQLite's write-ahead log and shared-memory sidecars. These are NOT
+# incidental: in WAL mode, committed rows live in the -wal file until a
+# checkpoint folds them into the main .sqlite. Ignoring only *.sqlite would
+# therefore still publish real user records — usernames and bcrypt hashes —
+# in the sidecar.
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite3-wal
+*.sqlite3-shm
+# The trained detector IS the product's central claim — a clone with no model
+# runs with the anti-cheat disabled, which defeats the point. Ship the artifact
+# (~87KB) and keep out only what is regenerable or huge.
+packages/detector-train/out/*
+!packages/detector-train/out/model.onnx
+!packages/detector-train/out/model_meta.json
+!packages/detector-train/out/model_lstm.onnx
+!packages/detector-train/out/model_lstm_meta.json
+# Training data is regenerable from a seed (`generate_sequences.py --seed 42`)
+# and sequences.npz is ~20MB — the recipe ships, the bytes do not.
+packages/detector-train/data/
+
+# Test / coverage
+coverage/
+.nyc_output/
+
+# Editor & OS
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# Logs
+*.log
+npm-debug.log*
+
+# Documentation lives outside the repo (../HvH-Flagged-docs) — not pushed.
+# The pattern is anchored to subdirectories (**/) rather than written as a bare
+# `*.md`: an unanchored pattern also matches the root README, and a later
+# `!README.md` cannot rescue it (git does not re-include a file whose own
+# pattern still matches at the same level). Verify with `git check-ignore -v README.md`.
+**/*.md
+*.docx
+!README.md
+# docs/figures holds the training charts the README renders inline. They are
+# committed because a README with broken images is worse than no README, and
+# they are small (~250KB total). Regenerate with detector-train/plot_training.py.
+!docs/
+!docs/figures/
+!docs/figures/*.png

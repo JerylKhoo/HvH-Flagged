@@ -1,0 +1,125 @@
+/* In-game HUD styling (§9/Task #19 user-confirmed spec): own health,
+   weapon, ammo (mag | reserve), own suspicion — NOTHING about the
+   opponent. Imported by ../index.css. */
+
+.hud {
+  position: absolute;
+  bottom: 1.25rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 8;
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 0.75rem 1.5rem;
+  background: rgba(12, 12, 16, 0.75);
+  border-radius: 10px;
+  border: 1px solid #262630;
+  backdrop-filter: blur(4px);
+}
+
+.hud-health {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 10rem;
+}
+
+.hud-health-bar {
+  position: relative;
+  width: 8rem;
+  height: 0.7rem;
+  border-radius: 999px;
+  background: #1a1a20;
+  overflow: hidden;
+}
+
+.hud-health-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #e0473f, #e8c93a 60%, #39d97a);
+  transition: width 150ms ease;
+}
+
+.hud-health-value {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  min-width: 2.2rem;
+  text-align: right;
+}
+
+.hud-weapon {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.hud-weapon-name {
+  color: #a0a0ab;
+  font-size: 0.85rem;
+}
+
+.hud-ammo {
+  font-weight: 600;
+  font-size: 1.05rem;
+}
+
+.hud-reload-indicator {
+  color: #d8a33b;
+  font-size: 0.8rem;
+  animation: hud-reload-pulse 1s ease-in-out infinite;
+}
+
+@keyframes hud-reload-pulse {
+  0%,
+  100% {
+    opacity: 0.6;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.hud-suspicion {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 9rem;
+}
+
+.hud-suspicion-label {
+  color: #a0a0ab;
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+.hud-suspicion-meter {
+  position: relative;
+  width: 6rem;
+  height: 0.6rem;
+  border-radius: 999px;
+  background: #1a1a20;
+  overflow: hidden;
+}
+
+.hud-suspicion-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 120ms linear, background-color 200ms ease;
+}
+
+.hud-suspicion-flagged .hud-suspicion-meter {
+  box-shadow: 0 0 0 1px #e0473f;
+}
+
+.hud-flagged-badge {
+  background: #e0473f;
+  color: #fff;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  padding: 0.15rem 0.45rem;
+  border-radius: 4px;
+  white-space: nowrap;
+}

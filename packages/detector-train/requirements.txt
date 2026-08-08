@@ -1,0 +1,18 @@
+# packages/detector-train — Python dependencies (§8, §3).
+#
+# Model choice: scikit-learn GradientBoostingClassifier, not XGBoost or
+# LightGBM. Rationale: (1) spec explicitly wants a hand-featured GBM, not
+# deep learning — sklearn's GBM is sufficient and has zero native-extension
+# install risk on a hackathon machine; (2) skl2onnx gives a clean,
+# well-supported sklearn -> ONNX export path, and the spec names
+# "onnxruntime-node or a JS-loadable GBM" as the two acceptable server-side
+# inference targets — ONNX + onnxruntime-node is what this package targets.
+#
+# Versions pinned to what was actually used to produce packages/detector-train/out/
+# on 2026-08-04 (Python 3.12.5). Re-pin if you upgrade.
+
+numpy==2.5.1
+scikit-learn==1.9.0
+skl2onnx==1.20.0
+onnx==1.22.0
+onnxruntime==1.28.0

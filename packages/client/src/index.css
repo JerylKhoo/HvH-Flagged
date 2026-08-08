@@ -1,0 +1,879 @@
+/* Base layout CSS (§9 "single screen, no reload"). Task #19 (full UI
+   rewrite) split feature-specific styling into per-section stylesheets —
+   this file now owns the app shell/top bar/match viewport frame plus
+   leaderboard/replay/Gauges/auth styling (the auth screen, `auth/Login.tsx`,
+   had never been given any CSS at all prior to this rewrite — added below
+   alongside the rest of the shell-level styling since it's the first
+   screen every session sees). */
+
+@import './lobby/lobby.css';
+@import './hud/hud.css';
+@import './hud/matchOverlays.css';
+@import './scripts/scripts.css';
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  background: #0b0b0e;
+  color: #e8e8ec;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+
+.app-shell {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* --- Top bar (Task #19 menu shell): brand + Scripts/Leaderboard/Replays nav + account. --- */
+
+.top-bar {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 0.6rem 1.25rem;
+  background: #121216;
+  border-bottom: 1px solid #262630;
+  flex-shrink: 0;
+}
+
+.top-bar-brand {
+  background: none;
+  border: none;
+  color: #e8e8ec;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  font-size: 1rem;
+  cursor: pointer;
+  padding: 0;
+}
+
+.top-bar-nav {
+  display: flex;
+  gap: 0.5rem;
+  flex: 1;
+}
+
+.top-bar-link {
+  background: none;
+  border: none;
+  color: #a0a0ab;
+  font-size: 0.9rem;
+  padding: 0.4rem 0.6rem;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.top-bar-link:hover {
+  color: #e8e8ec;
+  background: rgba(63, 111, 206, 0.12);
+}
+
+.top-bar-account {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.top-bar-username {
+  color: #a0a0ab;
+  font-size: 0.85rem;
+}
+
+.app-main {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+}
+
+/* --- Match shell layout (Task #19): the game view + HUD fill the main area. The editor no longer lives here — see scripts.css. --- */
+
+.match-shell {
+  display: flex;
+  flex-direction: row;
+  height: 100%;
+}
+
+.match-viewport-pane {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.match-leave-button {
+  position: absolute;
+  top: 1rem;
+  left: 1rem;
+  z-index: 10;
+  background: rgba(12, 12, 16, 0.75);
+  border: 1px solid #333;
+  color: #e8e8ec;
+  padding: 0.4rem 0.9rem;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+
+.lobby-code-banner {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  z-index: 10;
+  background: rgba(76, 138, 94, 0.85);
+  color: #fff;
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  max-width: 20rem;
+}
+
+.lobby-code-banner-warn {
+  background: rgba(216, 163, 59, 0.9);
+}
+
+.match-viewport-pane .game-view {
+  flex: 1;
+  min-height: 0;
+}
+
+.game-view {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.game-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  outline: none;
+  cursor: crosshair;
+}
+
+.game-error-overlay,
+.connection-banner {
+  position: absolute;
+  top: 1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(180, 30, 30, 0.9);
+  color: #fff;
+  padding: 0.6rem 1.2rem;
+  border-radius: 6px;
+  font-size: 0.95rem;
+  z-index: 10;
+}
+
+.config-error {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+  padding: 2rem;
+  text-align: center;
+}
+
+/* --- Gauges (Task #6, §9): score + suspicion per player. Superseded inside
+   the match view by hud.css's own-player-only HUD (Task #19), but the
+   component/styles stay for any other caller (e.g. a future spectator
+   view) that legitimately wants both players' readings. --- */
+
+.gauges {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  background: rgba(12, 12, 16, 0.85);
+  border-top: 1px solid #262630;
+}
+
+.gauge-row {
+  display: grid;
+  grid-template-columns: minmax(6rem, auto) 3rem 1fr;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.9rem;
+}
+
+.gauge-label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  overflow: hidden;
+}
+
+.gauge-player-name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.gauge-flagged-badge {
+  flex-shrink: 0;
+  background: #e0473f;
+  color: #fff;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  padding: 0.1rem 0.4rem;
+  border-radius: 4px;
+}
+
+.gauge-score {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.gauge-meter {
+  position: relative;
+  height: 0.6rem;
+  border-radius: 999px;
+  background: #1a1a20;
+  overflow: hidden;
+}
+
+.gauge-meter-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 120ms linear, background-color 200ms ease;
+}
+
+.gauge-severity-flagged .gauge-meter {
+  box-shadow: 0 0 0 1px #e0473f;
+}
+
+/* The dramatic threshold-crossing beat (§9): a brief bright flash on escalation. */
+.gauge-flash {
+  animation: gauge-crossing-flash 1.4s ease-out;
+}
+
+@keyframes gauge-crossing-flash {
+  0% {
+    box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.9);
+  }
+  15% {
+    box-shadow: 0 0 12px 4px rgba(255, 255, 255, 0.9);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(255, 255, 255, 0);
+  }
+}
+
+/* --- ESP overlay canvas (Task #6, §9): stacked over the Babylon canvas. --- */
+
+/* --- Crosshair + pointer-lock prompt (playtest: "i cant shoot" — there was
+   no aim reference and no indication that clicking is required to capture
+   the mouse). --- */
+
+.crosshair {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 18px;
+  height: 18px;
+  margin: -9px 0 0 -9px;
+  pointer-events: none;
+  z-index: 6;
+}
+
+.crosshair::before,
+.crosshair::after {
+  content: '';
+  position: absolute;
+  background: rgba(255, 255, 255, 0.85);
+  box-shadow: 0 0 2px rgba(0, 0, 0, 0.9);
+}
+
+/* Horizontal bar, with a gap in the middle so the centre stays readable. */
+.crosshair::before {
+  top: 50%;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  margin-top: -1px;
+  clip-path: polygon(0 0, 38% 0, 38% 100%, 0 100%, 62% 0, 100% 0, 100% 100%, 62% 100%);
+}
+
+.crosshair::after {
+  left: 50%;
+  top: 0;
+  height: 100%;
+  width: 2px;
+  margin-left: -1px;
+  clip-path: polygon(0 0, 100% 0, 100% 38%, 0 38%, 0 62%, 100% 62%, 100% 100%, 0 100%);
+}
+
+.pointer-lock-prompt {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 8;
+  pointer-events: none;
+  text-align: center;
+  background: rgba(12, 12, 16, 0.82);
+  border: 1px solid #33333f;
+  border-radius: 10px;
+  padding: 1.1rem 1.8rem;
+}
+
+.pointer-lock-prompt p {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.pointer-lock-prompt-keys {
+  margin-top: 0.45rem !important;
+  font-size: 0.8rem !important;
+  font-weight: 400 !important;
+  color: #a0a0ab;
+}
+
+.esp-overlay-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 5;
+}
+
+/* --- Leaderboard (§7.5, §9): ranked table + expandable public-cheats panel. --- */
+
+.leaderboard-shell {
+  overflow-y: auto;
+  padding: 1.5rem 2rem 3rem;
+}
+
+.leaderboard-back {
+  background: none;
+  border: 1px solid #333;
+  color: #e8e8ec;
+  padding: 0.4rem 0.9rem;
+  border-radius: 6px;
+  cursor: pointer;
+  margin-bottom: 1rem;
+}
+
+.leaderboard {
+  max-width: 60rem;
+  margin: 0 auto;
+}
+
+.leaderboard-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.leaderboard-header h2 {
+  margin: 0 0 0.25rem;
+}
+
+.leaderboard-subtitle {
+  color: #a0a0ab;
+  margin: 0;
+  max-width: 34rem;
+  font-size: 0.9rem;
+}
+
+.leaderboard-header-right {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-shrink: 0;
+}
+
+.leaderboard-season {
+  font-size: 0.8rem;
+  color: #d8a33b;
+  border: 1px solid #4a3c1c;
+  background: rgba(216, 163, 59, 0.08);
+  padding: 0.3rem 0.6rem;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+/* Subtle live/updated badge (replaces the old manual Refresh button) — understated by design, no spinner or flash on every push. */
+.leaderboard-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.78rem;
+  color: #7a7a85;
+  white-space: nowrap;
+}
+
+.leaderboard-live-connected {
+  color: #5fbf78;
+}
+
+.leaderboard-live-dot {
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: #5fbf78;
+  box-shadow: 0 0 0 2px rgba(95, 191, 120, 0.18);
+}
+
+.leaderboard-live-stale {
+  color: #7a7a85;
+}
+
+.leaderboard-status {
+  color: #a0a0ab;
+}
+
+.leaderboard-status-error {
+  color: #e0473f;
+}
+
+.leaderboard-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.leaderboard-table th {
+  text-align: left;
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid #333;
+  color: #a0a0ab;
+  font-weight: 600;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.leaderboard-table td {
+  padding: 0.6rem 0.75rem;
+  border-bottom: 1px solid #1f1f26;
+}
+
+.leaderboard-numeric {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.leaderboard-rd {
+  color: #7c7c88;
+  font-size: 0.8em;
+}
+
+.leaderboard-row {
+  cursor: pointer;
+}
+
+.leaderboard-row:hover {
+  background: rgba(63, 111, 206, 0.08);
+}
+
+.leaderboard-row-expanded {
+  background: rgba(63, 111, 206, 0.12);
+}
+
+.leaderboard-player-cell {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.leaderboard-provisional-badge {
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #d8a33b;
+  border: 1px solid #4a3c1c;
+  padding: 0.1rem 0.4rem;
+  border-radius: 4px;
+  cursor: help;
+}
+
+.leaderboard-survives {
+  color: #a0a0ab;
+}
+
+.leaderboard-survives-current {
+  color: #39d97a;
+  font-weight: 600;
+}
+
+.leaderboard-detail-row td {
+  background: #16161a;
+  padding: 1rem;
+}
+
+.leaderboard-cheats-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.leaderboard-cheat-item {
+  border: 1px solid #262630;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.leaderboard-cheat-name {
+  padding: 0.5rem 0.75rem;
+  background: #1e1e1e;
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+
+.leaderboard-cheat-inactive {
+  color: #7c7c88;
+  font-weight: 400;
+}
+
+.leaderboard-cheat-source {
+  margin: 0;
+  padding: 0.75rem;
+  font-size: 0.8rem;
+  overflow-x: auto;
+  max-height: 16rem;
+  overflow-y: auto;
+  background: #0f0f12;
+  color: #cfd3d8;
+}
+
+/* --- Replay viewer (Task #25): the logged-in player's own match list + full 3D playback. --- */
+
+.replay-viewer {
+  max-width: 70rem;
+  margin: 0 auto;
+}
+
+.replay-viewer-subtitle {
+  color: #a0a0ab;
+  font-size: 0.9rem;
+  max-width: 40rem;
+}
+
+.replay-viewer-status {
+  color: #a0a0ab;
+  margin: 1rem 0;
+}
+
+.replay-viewer-status-error {
+  color: #e0473f;
+}
+
+.replay-match-list {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1rem 0;
+  font-size: 0.9rem;
+}
+
+.replay-match-list th {
+  text-align: left;
+  color: #7c7c88;
+  font-weight: 600;
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid #262630;
+}
+
+.replay-match-list td {
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid #1e1e24;
+}
+
+.replay-match-list button {
+  padding: 0.35rem 0.75rem;
+  border-radius: 6px;
+  border: none;
+  background: #3f6fce;
+  color: #fff;
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+
+.replay-match-no-replay {
+  color: #7c7c88;
+  font-size: 0.8rem;
+}
+
+.replay-match-result {
+  font-weight: 600;
+}
+
+.replay-match-result-won {
+  color: #4caf82;
+}
+
+.replay-match-result-lost {
+  color: #a0a0ab;
+}
+
+.replay-match-result-flagged {
+  color: #e0473f;
+}
+
+/* --- Full 3D replay playback (Task #25) --- */
+
+.replay-playback {
+  margin-top: 1.5rem;
+}
+
+/* Task #31: hosts the followed player's <Hud> overlay (position: absolute,
+   see hud/hud.css) so it anchors to the CANVAS specifically, not the whole
+   `.replay-playback` stack (which also includes the scrub bar/camera
+   buttons/hint text below the canvas). */
+.replay-playback-viewport {
+  position: relative;
+}
+
+.replay-playback-canvas {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  display: block;
+  border-radius: 8px;
+  background: #0a0a0d;
+}
+
+.replay-playback-error {
+  color: #e0473f;
+  margin: 0.5rem 0;
+}
+
+.replay-playback-controls {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin: 0.75rem 0;
+}
+
+.replay-playback-controls button {
+  padding: 0.4rem 1rem;
+  border-radius: 6px;
+  border: none;
+  background: #3f6fce;
+  color: #fff;
+  cursor: pointer;
+}
+
+.replay-playback-controls input[type='range'] {
+  flex: 1;
+}
+
+.replay-playback-tick {
+  font-variant-numeric: tabular-nums;
+  color: #a0a0ab;
+  white-space: nowrap;
+}
+
+.replay-playback-cameras {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.5rem;
+}
+
+.replay-camera-button {
+  padding: 0.4rem 0.9rem;
+  border-radius: 999px;
+  border: 1px solid #333;
+  background: #1a1a20;
+  color: #d0d0d8;
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+
+.replay-camera-button-active {
+  background: #3f6fce;
+  border-color: #3f6fce;
+  color: #fff;
+}
+
+.replay-playback-hint {
+  color: #7c7c88;
+  font-size: 0.8rem;
+  margin: 0;
+}
+
+/* --- Auth screen (Task #18's Login.tsx) --- */
+
+.auth-screen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+  gap: 0.75rem;
+  text-align: center;
+  padding: 2rem;
+}
+
+.auth-screen h1 {
+  letter-spacing: 0.1em;
+  margin-bottom: 0;
+}
+
+.auth-subtitle {
+  color: #a0a0ab;
+  margin-top: 0;
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin-top: 1rem;
+  width: 100%;
+  max-width: 20rem;
+}
+
+/* Signup field requirements. The negative margin pulls each hint up against
+   the input it describes, since .auth-form's `gap` would otherwise space it
+   equally between the two fields and make it ambiguous which one it refers
+   to. Left-aligned against the input, not centred like the subtitle. */
+.auth-hint {
+  margin: -0.35rem 0 0;
+  font-size: 0.78rem;
+  line-height: 1.3;
+  color: #8a8a95;
+  text-align: left;
+}
+
+.auth-form input {
+  padding: 0.65rem 0.85rem;
+  border-radius: 6px;
+  border: 1px solid #333;
+  background: #1a1a20;
+  color: inherit;
+  font-size: 1rem;
+}
+
+.auth-form button {
+  padding: 0.65rem 1.2rem;
+  border-radius: 6px;
+  border: none;
+  background: #3f6fce;
+  color: #fff;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.auth-form button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.auth-status {
+  color: #e0473f;
+  min-height: 1.2em;
+}
+
+.auth-mode-toggle {
+  background: none;
+  border: none;
+  color: #a0c4ff;
+  cursor: pointer;
+  font-size: 0.85rem;
+  margin-top: 0.5rem;
+}
+
+.auth-mode-toggle:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* --- Community match review (Task #28) --- */
+
+.review-screen {
+  max-width: 70rem;
+  margin: 0 auto;
+}
+
+.review-screen-subtitle {
+  color: #a0a0ab;
+  font-size: 0.9rem;
+  max-width: 42rem;
+}
+
+.review-screen-status {
+  color: #a0a0ab;
+  margin: 1.5rem 0;
+}
+
+.review-screen-status button {
+  padding: 0.4rem 1rem;
+  border-radius: 6px;
+  border: none;
+  background: #3f6fce;
+  color: #fff;
+  cursor: pointer;
+  margin-top: 0.5rem;
+}
+
+.review-screen-status-error {
+  color: #e0473f;
+}
+
+.review-screen-status-gate {
+  color: #d9a441;
+  font-weight: 600;
+}
+
+.review-screen-playback {
+  margin-top: 1rem;
+}
+
+.review-screen-verdict-bar {
+  display: flex;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.review-verdict-button {
+  flex: 1;
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.review-verdict-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.review-verdict-honest {
+  background: #2f6b4f;
+  color: #fff;
+}
+
+.review-verdict-cheat {
+  background: #8a2f2a;
+  color: #fff;
+}
+
+.auth-logout-link {
+  background: none;
+  border: 1px solid #333;
+  color: #a0a0ab;
+  padding: 0.35rem 0.8rem;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.8rem;
+}

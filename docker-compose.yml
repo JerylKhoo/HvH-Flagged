@@ -1,0 +1,117 @@
+# FLAGGED — one-command demo stack.
+#
+#   docker compose up --build
+#   → open http://localhost:5173 in TWO browser windows, join the same room code
+#
+# Three services from two images (see Dockerfile):
+#   game   — Colyseus authoritative server + detector inference   :2567
+#   api    — stateless HTTP: ranking, ladder, leaderboard, LLM    :3001
+#   client — the built SPA served by nginx                        :5173
+#
+# The API owns the database; the game server never writes to it (ARCHITECTURE.md
+# §4). It reports finished matches over HTTP and the API applies the Glicko-2
+# update, which keeps match latency off the DB.
+
+services:
+  game:
+    build:
+      context: .
+      target: runtime
+    command: ["node", "packages/server/dist/index.js"]
+    ports:
+      - "${GAME_SERVER_PORT:-2567}:2567"
+    environment:
+      GAME_SERVER_PORT: 2567
+      # Paths are relative to WORKDIR (/app) — the same repo-root-relative
+      # layout the server expects outside Docker.
+      # Which model artifact to score with. This was pinned to the GBM
+      # (`model.onnx`) and silently overrode detector.ts's default long after
+      # the LSTM shipped — so every Docker run kept using the old model and
+      # its 14.3% false positive rate, which is what "flagged without
+      # cheating" actually was. Same class of bug as the threshold note below.
+      #
+      # Substituted rather than hardcoded: unset in .env ⇒ detector.ts's
+      # default (the LSTM) wins, and the two can no longer disagree.
+      DETECTOR_MODEL_PATH: ${DETECTOR_MODEL_PATH:-}
+      # Deliberately NO fallback value here. `DEFAULT_FLAG_THRESHOLD` in
+      # packages/server/src/detector.ts is the single source of truth — it is
+      # derived from the trained model's measured operating points and changes
+      # whenever the model is retrained. A hardcoded default in this file
+      # silently overrode a freshly-calibrated threshold once already (0.826
+      # from the v1 model kept winning over v2's 0.938), which is exactly how
+      # honest players ended up being flagged. Set this only to deliberately
+      # override the calibrated value.
+      DETECTOR_FLAG_THRESHOLD: ${DETECTOR_FLAG_THRESHOLD:-}
+      DETECTOR_SUSTAINED_WINDOW_TICKS: ${DETECTOR_SUSTAINED_WINDOW_TICKS:-}
+      DETECTOR_VERSION: ${DETECTOR_VERSION:-lstm-v1}
+      # Where to report finished matches (§4: the server reports, the API owns
+      # the DB). Service name, not localhost — inside the compose network `api`
+      # resolves to the API container. Unset ⇒ reporting is a documented no-op.
+      API_URL: http://api:3001
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+  api:
+    build:
+      context: .
+      target: runtime
+    command: ["node", "packages/api/dist/index.js"]
+    ports:
+      - "${API_PORT:-3001}:3001"
+    environment:
+      API_PORT: 3001
+      # Inside the container the DB lives on the named volume mounted at
+      # /app/data — NOT in packages/api/db, which would vanish with the
+      # container and reset every rating and leaderboard row.
+      DATABASE_URL: file:/app/data/flagged.sqlite
+      # REQUIRED — the API refuses to start without it rather than falling back
+      # to a predictable session-signing key. Set it in .env
+      # (`openssl rand -base64 48`). Compose substitutes it here; it is never
+      # baked into the image.
+      SESSION_SECRET: "${SESSION_SECRET:?set SESSION_SECRET in .env - generate with openssl rand -base64 48}"
+      # Browser origin allowed to call this API. Without CORS headers the
+      # client reports "Could not reach the API server".
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-}
+      DETECTOR_VERSION: ${DETECTOR_VERSION:-lstm-v1}
+      # Prompt-authored cheats (§9/§11). Read from your .env; the demo runs
+      # fine without a key — only the "describe a cheat in a sentence" flow
+      # needs it. Never bake a key into the image.
+      LLM_PROVIDER: ${LLM_PROVIDER:-openai}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4o}
+    volumes:
+      - flagged-db:/app/data
+    healthcheck:
+      # The API exposes /health; the game server waits on this so it never
+      # reports a match to an API that is still starting up.
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3001/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 5s
+    restart: unless-stopped
+
+  client:
+    build:
+      context: .
+      target: client
+      args:
+        # CRITICAL: Vite inlines these as literals at BUILD time, so they must
+        # be the URLs the BROWSER will use — localhost, not compose service
+        # names. The browser resolves them on the host, outside the compose
+        # network, so http://api:3001 would fail to resolve there.
+        VITE_GAME_SERVER_URL: ${VITE_GAME_SERVER_URL:-ws://localhost:2567}
+        VITE_API_URL: ${VITE_API_URL:-http://localhost:3001}
+    ports:
+      - "${CLIENT_PORT:-5173}:8080"
+    depends_on:
+      - game
+      - api
+    restart: unless-stopped
+
+volumes:
+  # Named volume so ratings, cheats, matches and replays survive
+  # `docker compose down`. Use `docker compose down -v` to wipe it deliberately.
+  flagged-db:

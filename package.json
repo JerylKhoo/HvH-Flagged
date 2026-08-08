@@ -1,0 +1,29 @@
+{
+  "name": "flagged",
+  "private": true,
+  "version": "0.1.0",
+  "description": "FLAGGED — a competitive web game where a human plays a 3D FPS, writes cheat code against a provided SDK, and a trained AI detector tries to catch them.",
+  "engines": {
+    "node": ">=22.19.0",
+    "npm": ">=10.9.3"
+  },
+  "workspaces": [
+    "packages/*"
+  ],
+  "type": "module",
+  "scripts": {
+    "build": "npm run build --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "npm run lint --workspaces --if-present",
+    "dev:client": "npm run dev -w @flagged/client",
+    "dev:server": "npm run dev -w @flagged/server",
+    "dev:api": "npm run dev -w @flagged/api"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.3",
+    "vitest": "^2.1.4",
+    "@vitest/coverage-v8": "^2.1.4"
+  }
+}

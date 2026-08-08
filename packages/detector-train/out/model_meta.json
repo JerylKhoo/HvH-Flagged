@@ -1,0 +1,157 @@
+{
+  "model_version": "v3",
+  "generated_at_utc": "2026-08-06T17:48:09.995989+00:00",
+  "artifact_format": "onnx",
+  "onnx_input_name": "input",
+  "onnx_output_names": [
+    "output_label",
+    "output_probability"
+  ],
+  "positive_class_label": 1,
+  "positive_class_meaning": "cheat",
+  "negative_class_meaning": "honest",
+  "calibration": {
+    "method": "isotonic",
+    "note": "Base GradientBoostingClassifier trained on a balanced 50/50 honest/cheat split (matching generate.py's equal matches-per-class), then CalibratedClassifierCV(method='isotonic', cv='prefit') remaps raw scores using a held-out calibration split disjoint from both training and test. This is what makes an idle honest player's score read near zero instead of ~0.5 (the balanced-training-prior midpoint) -- see metrics.honest_score_distribution for real before/after numbers."
+  },
+  "feature_names_ordered": [
+    "mean_reaction_latency_ticks",
+    "reaction_latency_stddev_ticks",
+    "mean_angular_velocity_deg_s",
+    "peak_angular_velocity_deg_s",
+    "aim_path_curvature",
+    "flick_efficiency",
+    "accuracy",
+    "accuracy_vs_distance_slope",
+    "accuracy_under_high_fire_rate",
+    "fire_interval_mean_ticks",
+    "fire_interval_variance_ticks",
+    "shots_fired",
+    "aim_onset_while_occluded_rate",
+    "mean_aim_speed_while_occluded_deg_s",
+    "frac_ticks_moving",
+    "fire_while_occluded_rate"
+  ],
+  "feature_window_ticks": 150,
+  "training_seed": 42,
+  "training_data_path": "data/dataset.csv",
+  "training_data_total_rows": 24900,
+  "metrics": {
+    "train_size": 14940,
+    "calibration_size": 3735,
+    "test_size": 6225,
+    "class_balance_train": {
+      "honest": 7470,
+      "cheat": 7470
+    },
+    "class_balance_calibration": {
+      "honest": 1867,
+      "cheat": 1868
+    },
+    "class_balance_test": {
+      "honest": 3113,
+      "cheat": 3112
+    },
+    "honest_score_distribution": {
+      "raw_uncalibrated": {
+        "n": 1867,
+        "mean": 0.28443612926330575,
+        "median": 0.23123142606590535,
+        "p90": 0.5343326788482422,
+        "p99": 0.7946650630154122,
+        "max": 0.9330571366763466
+      },
+      "calibrated": {
+        "n": 1867,
+        "mean": 0.2606011744375839,
+        "median": 0.22598870056497175,
+        "p90": 0.5347222222222221,
+        "p99": 0.7636363636363637,
+        "max": 0.9436619718309859
+      }
+    },
+    "accuracy": 0.8019277108433734,
+    "precision": 0.8390472753518585,
+    "recall": 0.747107969151671,
+    "auc": 0.8778538379149714,
+    "confusion_matrix": {
+      "true_negative": 2667,
+      "false_positive": 446,
+      "false_negative": 787,
+      "true_positive": 2325
+    },
+    "false_positive_rate": 0.14327015740443302,
+    "false_negative_rate": 0.25289203084832906,
+    "per_source": {
+      "honest_bot": {
+        "n": 3113,
+        "false_positive_rate": 0.14327015740443302
+      },
+      "laundered_nudge": {
+        "n": 583,
+        "detection_rate": 0.5351629502572899
+      },
+      "no_recoil": {
+        "n": 623,
+        "detection_rate": 0.5377207062600321
+      },
+      "raw_aimbot": {
+        "n": 603,
+        "detection_rate": 1.0
+      },
+      "throttled_trigger": {
+        "n": 654,
+        "detection_rate": 0.6681957186544343
+      },
+      "wallhack_trigger": {
+        "n": 649,
+        "detection_rate": 0.9830508474576272
+      }
+    },
+    "operating_points_by_target_fpr": {
+      "0.001": {
+        "achieved_fpr": 0.0019274012206874397,
+        "recall_at_this_fpr": 0.484254498714653,
+        "score_threshold": 0.9436619718309859
+      },
+      "0.01": {
+        "achieved_fpr": 0.01060070671378092,
+        "recall_at_this_fpr": 0.5449871465295629,
+        "score_threshold": 0.8931297709923665
+      },
+      "0.02": {
+        "achieved_fpr": 0.037584323803405074,
+        "recall_at_this_fpr": 0.6137532133676092,
+        "score_threshold": 0.7357142857142858
+      },
+      "0.05": {
+        "achieved_fpr": 0.050433665274654677,
+        "recall_at_this_fpr": 0.640745501285347,
+        "score_threshold": 0.5798586405005911
+      },
+      "0.1": {
+        "achieved_fpr": 0.14327015740443302,
+        "recall_at_this_fpr": 0.747107969151671,
+        "score_threshold": 0.5207100591715976
+      }
+    },
+    "feature_importances": {
+      "mean_reaction_latency_ticks": 0.005712102342628826,
+      "reaction_latency_stddev_ticks": 0.001979227125745082,
+      "mean_angular_velocity_deg_s": 0.0531936438490966,
+      "peak_angular_velocity_deg_s": 0.03876158710271647,
+      "aim_path_curvature": 0.0029488546802632263,
+      "flick_efficiency": 0.0033836696299945424,
+      "accuracy": 0.2202579648538737,
+      "accuracy_vs_distance_slope": 0.0017909314109968595,
+      "accuracy_under_high_fire_rate": 0.012745111772498253,
+      "fire_interval_mean_ticks": 0.020252266289983275,
+      "fire_interval_variance_ticks": 0.010598806353824076,
+      "shots_fired": 0.03544926043941894,
+      "aim_onset_while_occluded_rate": 0.00788060802946657,
+      "mean_aim_speed_while_occluded_deg_s": 0.060453543969432734,
+      "frac_ticks_moving": 0.0013601627736972506,
+      "fire_while_occluded_rate": 0.5232322593763635
+    }
+  }
+}

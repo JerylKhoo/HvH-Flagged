@@ -1,0 +1,28 @@
+{
+  "name": "@flagged/sdk",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The FLAGGED cheat-authoring SDK: mem (reads) / act (writes) / human (laundering). Ships as .d.ts + runtime shim, run inside a hardened Worker sandbox.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -b && npm run build:dts",
+    "build:dts": "node ./scripts/build-dts.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --root ../.."
+  },
+  "dependencies": {
+    "@flagged/sim": "*"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.3",
+    "vitest": "^2.1.4"
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "name": "@flagged/server",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Colyseus authoritative game server (ArenaRoom) + server-side detector inference (§4, §7, §8).",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "scripts": {
+    "build": "tsc -b",
+    "typecheck": "tsc --noEmit",
+    "dev": "tsx watch src/index.ts",
+    "start": "node dist/index.js",
+    "test": "vitest run --root ../.."
+  },
+  "dependencies": {
+    "@flagged/sim": "*",
+    "@flagged/sdk": "*",
+    "colyseus": "^0.16.5",
+    "@colyseus/schema": "^3.0.0",
+    "@colyseus/ws-transport": "^0.16.5",
+    "onnxruntime-node": "^1.19.2"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.3",
+    "vitest": "^2.1.4",
+    "tsx": "^4.19.1",
+    "@types/node": "^22.9.0",
+    "colyseus.js": "^0.16.22"
+  }
+}
