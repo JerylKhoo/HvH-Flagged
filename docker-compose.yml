@@ -97,13 +97,17 @@ services:
     build:
       context: .
       target: client
-      args:
-        # CRITICAL: Vite inlines these as literals at BUILD time, so they must
-        # be the URLs the BROWSER will use — localhost, not compose service
-        # names. The browser resolves them on the host, outside the compose
-        # network, so http://api:3001 would fail to resolve there.
-        VITE_GAME_SERVER_URL: ${VITE_GAME_SERVER_URL:-ws://localhost:2567}
-        VITE_API_URL: ${VITE_API_URL:-http://localhost:3001}
+      # No VITE_* build args. The client resolves both backend URLs at RUNTIME
+      # from `window.location.hostname` (see packages/client/src/config.ts), so
+      # it always talks to whatever machine served the page.
+      #
+      # This is what makes plain `docker compose up` work for LAN play: a
+      # build-time URL becomes a string literal inside the bundle, and
+      # `localhost` in that literal means every visitor's browser calls their
+      # OWN machine — the page loads, then every API call fails.
+      #
+      # Set VITE_API_URL / VITE_GAME_SERVER_URL only to point the client at a
+      # backend on a DIFFERENT host from the frontend.
     ports:
       - "${CLIENT_PORT:-5173}:8080"
     depends_on:

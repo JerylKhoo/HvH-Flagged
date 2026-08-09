@@ -53,11 +53,21 @@ RUN npm ci \
 COPY tsconfig.base.json tsconfig.json vitest.config.ts ./
 COPY packages/ packages/
 
-# The client bakes VITE_* values in at BUILD time (they become literals in the
-# bundle), so they must be present now, not at container start. Compose passes
-# them through as build args. Defaults match docker-compose's service names.
-ARG VITE_GAME_SERVER_URL=ws://localhost:2567
-ARG VITE_API_URL=http://localhost:3001
+# VITE_* build args are declared but INTENTIONALLY have no defaults.
+#
+# Vite inlines these at build time, so a default of `http://localhost:3001`
+# becomes a string literal in the shipped bundle — and `localhost` in a
+# visitor's browser means THEIR machine, not this host. The page loads and
+# every API call fails, which is what "cannot connect to API" on signup was.
+#
+# Left empty, `packages/client/src/config.ts` falls back to
+# `window.location.hostname`, so the client always talks to whatever machine
+# served it and `docker compose up` just works over a LAN.
+#
+# Pass these explicitly only to point the client at a backend on a DIFFERENT
+# host from the frontend.
+ARG VITE_GAME_SERVER_URL=
+ARG VITE_API_URL=
 ENV VITE_GAME_SERVER_URL=$VITE_GAME_SERVER_URL \
     VITE_API_URL=$VITE_API_URL
 

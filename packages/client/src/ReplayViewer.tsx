@@ -28,8 +28,9 @@ import { useCallback, useEffect, useState } from 'react';
 import { ReplayPlayback } from './ReplayPlayback.js';
 import { fetchPlayerMatches, fetchReplay, type PlayerMatchRow } from './replayApi.js';
 import type { PlayerReplayLog, ReplayInitialStateInfo } from './replayLogic.js';
+import { API_URL } from './config.js';
 
-const API_URL = import.meta.env.VITE_API_URL as string | undefined;
+
 
 export interface ReplayViewerProps {
   readonly playerId: string;

@@ -39,11 +39,11 @@ import type { ConnectionStatus } from './net.js';
 import type { WorkerHost } from './sandbox/WorkerHost.js';
 import './index.css';
 
-const GAME_SERVER_URL = import.meta.env.VITE_GAME_SERVER_URL as string | undefined;
-// Task #18 (user accounts): same env-var discipline as GAME_SERVER_URL —
-// never hardcoded, read once at module scope. `useSession` (src/auth/) is
-// the only consumer; see that file for the signup/login/token contract.
-const API_URL = (import.meta.env.VITE_API_URL as string | undefined) ?? '';
+// Both URLs come from `config.ts`, which resolves them from the address the
+// page was served on and only falls back to VITE_* when explicitly set. That
+// is what lets `docker compose up` work for everyone on the LAN: a build-time
+// literal would point every visitor's browser at their OWN machine.
+import { API_URL, GAME_SERVER_URL } from './config.js';
 
 type Screen = 'lobby' | 'scripts' | 'match' | 'leaderboard' | 'replays' | 'review';
 

@@ -33,6 +33,7 @@ import {
   type ReviewReplayPayload,
   type ReviewVerdict
 } from './reviewApi.js';
+import { API_URL } from './config.js';
 
 export interface ReviewScreenProps {
   readonly token: string;
@@ -48,7 +49,7 @@ type ScreenState =
   | { readonly kind: 'submitting'; readonly reviewToken: string; readonly payload: ReviewReplayPayload; readonly verdict: ReviewVerdict }
   | { readonly kind: 'submitted'; readonly verdict: ReviewVerdict };
 
-const API_URL = import.meta.env.VITE_API_URL as string | undefined;
+
 
 export function ReviewScreen({ token }: ReviewScreenProps): JSX.Element {
   const [state, setState] = useState<ScreenState>({ kind: 'loading-queue' });

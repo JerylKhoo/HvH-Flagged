@@ -30,6 +30,7 @@ import { ScriptList } from './ScriptList.js';
 import { Tutorial } from './Tutorial.js';
 import type { SavedScript } from './scriptsApi.js';
 import type { WorkerHost } from '../sandbox/WorkerHost.js';
+import { API_URL } from '../config.js';
 
 /** Builds an unsaved, editor-ready `SavedScript` from a reference-cheat's inlined source (see `referenceCheatSources.ts`). */
 function toUnsavedScript(name: string, source: string): SavedScript {
@@ -43,7 +44,7 @@ function toUnsavedScript(name: string, source: string): SavedScript {
   };
 }
 
-const API_URL = import.meta.env.VITE_API_URL as string | undefined;
+
 
 export type ScriptsTab = 'editor' | 'guide';
 

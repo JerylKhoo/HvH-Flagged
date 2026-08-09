@@ -172,6 +172,7 @@ def main() -> int:
     parser.add_argument("--synthetic-seed", type=int, default=42)
     parser.add_argument("--matches-per-class", type=int, default=150)
     parser.add_argument("--regenerate-synthetic", action="store_true", help="Regenerate data/dataset.csv even if it already exists (default: reuse existing synthetic data, only pull fresh real labels).")
+    parser.add_argument("--epochs", type=int, default=70, help="LSTM only: training epochs.")
     parser.add_argument("--out", type=Path, default=HERE / "out")
     parser.add_argument("--data-dir", type=Path, default=HERE / "data")
     args = parser.parse_args()
@@ -207,6 +208,28 @@ def main() -> int:
 
     args.data_dir.mkdir(parents=True, exist_ok=True)
     args.out.mkdir(parents=True, exist_ok=True)
+
+    # The LSTM is the shipped detector, so it is the default path. Delegating
+    # rather than duplicating: the trigger logic, state file and label export
+    # above are identical for both models — only the data SHAPE and trainer
+    # differ (pooled CSV rows vs ordered [T,F] sequences).
+    # The LSTM is the detector the server loads, and the only retrain target.
+    # Imported here rather than at module scope so `--check-only` does not pay
+    # torch's import cost just to print a decision.
+    from retrain_lstm import run_lstm_retrain  # noqa: PLC0415
+
+    return run_lstm_retrain(
+        api_url=args.api_url,
+        data_dir=args.data_dir,
+        out_dir=args.out,
+        epochs=args.epochs,
+        seed=args.synthetic_seed,
+        real_weight=args.real_weight,
+        matches_per_class=args.matches_per_class,
+        regenerate_synthetic=args.regenerate_synthetic,
+        current_label_count=current_count,
+        state_path=state_path,
+    )
     synthetic_csv = args.data_dir / "dataset.csv"
     real_csv = args.data_dir / "real_labeled_windows.csv"
 

@@ -40,7 +40,7 @@ import * as monaco from 'monaco-editor';
 import { WorkerHost } from '../sandbox/WorkerHost.js';
 import { saveScript, type SavedScript } from './scriptsApi.js';
 
-const API_URL = import.meta.env.VITE_API_URL as string | undefined;
+
 
 export type PromptStatus =
   | { readonly kind: 'idle' }
@@ -99,6 +99,7 @@ async function requestGeneratedCheat(
  */
 // eslint-disable-next-line import/no-unresolved
 import flaggedDts from '../../../sdk/dist/flagged.d.ts?raw';
+import { API_URL } from '../config.js';
 
 export const DEFAULT_SCRIPT = `import { mem, act, human } from 'flagged';
 

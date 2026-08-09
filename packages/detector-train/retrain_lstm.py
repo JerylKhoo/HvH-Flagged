@@ -202,6 +202,89 @@ def blend(
     )
 
 
+def run_lstm_retrain(
+    *,
+    api_url: str,
+    data_dir: Path,
+    out_dir: Path,
+    epochs: int,
+    seed: int,
+    real_weight: float,
+    matches_per_class: int,
+    regenerate_synthetic: bool,
+    current_label_count: int,
+    state_path: Path,
+) -> int:
+    """Train the sequence detector on synthetic + real blended data.
+
+    Called by `retrain.py` (the single entry point) once it has decided a
+    retrain should happen. The trigger logic, label counting and state file
+    live there and are shared with the GBM path — only the data shape and
+    trainer differ.
+    """
+    synthetic = data_dir / "sequences.npz"
+    if regenerate_synthetic or not synthetic.exists():
+        print(f"\nGenerating synthetic sequences (seed={seed}, matches_per_class={matches_per_class})...")
+        result = subprocess.run(
+            [
+                sys.executable, "generate_sequences.py",
+                "--seed", str(seed),
+                "--matches-per-class", str(matches_per_class),
+                "--out", str(synthetic),
+            ],
+            cwd=str(HERE),
+            check=False,
+        )
+        if result.returncode != 0:
+            raise RuntimeError(f"generate_sequences.py exited {result.returncode}")
+
+    real = None
+    try:
+        sequences_path = run_export(api_url, data_dir / "real_labeled_windows.csv")
+        expected = int(np.load(synthetic, allow_pickle=False)["sequences"].shape[2])
+        real = load_real_sequences(sequences_path, expected)
+    except Exception as err:  # noqa: BLE001 -- export failure degrades to synthetic-only
+        print(f"warning: export failed ({err}); continuing SYNTHETIC-ONLY.", file=sys.stderr)
+
+    if real is None:
+        print("No real labelled sequences available — training SYNTHETIC-ONLY.")
+    else:
+        print(f"Blending {len(real[0])} real windows at weight {real_weight} (synthetic stay at 1.0)")
+
+    sequences, labels, match_ids, sources, weights = blend(synthetic, real, real_weight)
+
+    from export_lstm import export_onnx, per_source_rates, roc_auc  # noqa: PLC0415
+    from train_lstm import train_model  # noqa: PLC0415
+
+    print(f"Training on {len(sequences)} windows ({epochs} epochs)...")
+    result = train_model(sequences, labels, match_ids, epochs, seed, weights)
+
+    out_dir.mkdir(parents=True, exist_ok=True)
+    model_path = out_dir / "model_lstm.onnx"
+    export_onnx(
+        result["model"], result["mean"], result["std"],
+        sequences.shape[1], sequences.shape[2], model_path,
+    )
+
+    scores, y_test, confusion = result["test_scores"], result["y_test"], result["confusion"]
+    honest_total = confusion["true_negative"] + confusion["false_positive"]
+    cheat_total = confusion["true_positive"] + confusion["false_negative"]
+
+    print()
+    print(f"  wrote {model_path}")
+    print(f"  threshold {result['threshold']:.4f}")
+    print(f"  AUC       {roc_auc(scores, y_test):.4f}")
+    print(f"  FPR       {confusion['false_positive'] / max(honest_total, 1):.4f}")
+    print(f"  recall    {confusion['true_positive'] / max(cheat_total, 1):.4f}")
+    for name, stats in per_source_rates(scores, y_test, sources[result["test_rows"]], result["threshold"]).items():
+        rate = stats.get("detection_rate", stats.get("false_positive_rate"))
+        print(f"    {name:<20} {rate:.4f}  (n={stats['n']})")
+
+    write_state(state_path, current_label_count, "lstm-v1")
+    print(f"\nState written to {state_path}")
+    return 0
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--api-url", default=os.environ.get("API_URL", "http://localhost:3001"))

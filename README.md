@@ -116,6 +116,10 @@ docker compose up --build
 Open **http://localhost:5173** in **two** browser windows, sign up as two
 different users, and join the same lobby code.
 
+To play with someone else, share `http://<your-machine-ip>:5173` — the client
+resolves its backend URLs from whatever address served the page, so nothing
+extra is needed.
+
 | Service | Port | What it is |
 |---|---|---|
 | `client` | 5173 | The game (nginx-served SPA) |
@@ -407,9 +411,20 @@ python retrain.py                 # retrain if the threshold is met
 python retrain.py --force         # retrain now regardless
 ```
 
-> [!WARNING]
-> This loop currently retrains the **GBM** (`train.py`), not the LSTM. It
-> needs repointing at `export_lstm.py` to benefit the shipped detector.
+One command, one target: the LSTM the server actually loads.
+
+Real windows are blended in at **8× weight** with synthetic-disjoint match IDs,
+so `split_by_match` keeps them from leaking across train/test just as it does
+for synthetic matches. They are deliberately *not* forced into the training
+split: a real window landing in the test set is the only honest way to measure
+performance on real play.
+
+> [!NOTE]
+> Zero labels is a normal state, not an error. With no derived labels yet,
+> `--force` trains synthetic-only and says so — the detector never degrades
+> because the review queue is empty. A malformed or wrong-shaped real window is
+> skipped with a warning rather than reshaped, because quietly padding it would
+> train the model on misaligned channels.
 
 ---
 
